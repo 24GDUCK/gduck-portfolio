@@ -121,7 +121,8 @@ export function createSound({ offline = 0 } = {}) {
     // (?bare: as a copy of the repo sounds, with no recordings)
     if (!new URLSearchParams(location.search).has('bare')) try { const r = await fetch(`${RECORDINGS}manifest.json`); if (r.ok) names = await r.json(); } catch { /* none: all of it is made here */ }
     const get = (list) => Promise.all(list.map(async (name) => {
-      try { const r = await fetch(`${RECORDINGS}${name}.${EXT}`); if (r.ok) buffers[name] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch { /* that one is done without */ }
+      // (a browser that says it can play a kind and then cannot decode it gets the other kind)
+      for (const ext of [EXT, EXT === 'ogg' ? 'm4a' : 'ogg']) try { const r = await fetch(`${RECORDINGS}${name}.${ext}`); if (r.ok) { buffers[name] = await ctx.decodeAudioData(await r.arrayBuffer()); break; } } catch { /* that one is done without */ }
     }));
     const first = ['slash', 'shing', 'clang', 'bladering', 'cuthit', 'glint'];
     await get(names.filter((n) => first.includes(n)));
