@@ -21,6 +21,7 @@ const WANTED = 48000;
 // the six notes the circles of a blast are written to, lowest circle first
 const NOTES = [110.0, 130.81, 146.83, 164.81, 196.0, 220.0];
 const RECORDINGS = 'audio/';
+const PHONE = typeof matchMedia === 'function' && (/[?&]phone\b/.test(location.search) || matchMedia('(pointer: coarse)').matches);
 // (Safari on iPhone cannot decode Vorbis: it gets the same recordings as AAC)
 const EXT = typeof Audio === 'function' && (/[?&]m4a\b/.test(location.search) || !new Audio().canPlayType('audio/ogg; codecs="vorbis"')) ? 'm4a' : 'ogg';
 
@@ -28,6 +29,9 @@ export function createSound({ offline = 0 } = {}) {
   const AC = window.AudioContext ?? window.webkitAudioContext;
   let ctx;
   if (offline) ctx = new OfflineAudioContext(2, Math.ceil(offline * WANTED), WANTED);
+  // (a phone: its own rate, which it need not convert to, and a longer buffer, which a busy phone cannot run dry: a
+  // buffer run dry is heard as crackling)
+  else if (PHONE) ctx = new AC({ latencyHint: 'playback' });
   else { try { ctx = new AC({ latencyHint: 'interactive', sampleRate: WANTED }); } catch { ctx = new AC({ latencyHint: 'interactive' }); } }
   const RATE = ctx.sampleRate;
   const t = () => ctx.currentTime;
@@ -49,12 +53,16 @@ export function createSound({ offline = 0 } = {}) {
   };
 
   // ---- what everything passes through
+  // (a phone's speaker cannot move as far as the deepest notes ask of it, and rattles when made to: below what it can
+  // play is taken out)
+  let speaker = ctx.destination, last = null;
+  if (PHONE && !offline) { speaker = G(1); last = F('highpass', 110, 0.6); chain(speaker, last, ctx.destination); }
   const mix = G(1), hush = G(1), ears = F('lowpass', 20000, 0.5), pre = G(0.5), press = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper(), out = G(0.9);
   Object.assign(press.threshold, { value: -6 }); Object.assign(press.knee, { value: 6 }); Object.assign(press.ratio, { value: 8 }); Object.assign(press.attack, { value: 0.003 }); Object.assign(press.release, { value: 0.3 });
   const TANH = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh(((i - 1024) / 1024) * 1.5) / Math.tanh(1.5));
   soft.curve = TANH;
   soft.oversample = '2x';
-  chain(mix, hush, ears, pre, press, soft, out, ctx.destination);
+  chain(mix, hush, ears, pre, press, soft, out, speaker);
   // (the ringing of ears is not dulled with the rest: it is inside the head)
   const ringing = G(1); ringing.connect(pre);
   // (what tells you a spell has landed is inside the head too, and louder things do not press it down; the world
@@ -64,11 +72,11 @@ export function createSound({ offline = 0 } = {}) {
   Object.assign(headPress.threshold, { value: -10 }); Object.assign(headPress.knee, { value: 4 }); Object.assign(headPress.ratio, { value: 10 }); Object.assign(headPress.attack, { value: 0.002 }); Object.assign(headPress.release, { value: 0.15 });
   headSoft.curve = TANH;
   const headOut = G(0.6);
-  chain(head, headPress, headSoft, headOut, ctx.destination);
+  chain(head, headPress, headSoft, headOut, speaker);
   // (a menu's sounds are nobody's and nowhere: they are heard as they are, whatever the world is doing)
-  const ui = G(1); ui.connect(ctx.destination);
+  const ui = G(1); ui.connect(speaker);
   // (?soundrec: everything heard is also handed out as a stream, so that it can be recorded and compared)
-  if (!offline && /[?&]soundrec\b/.test(location.search)) { const rec = ctx.createMediaStreamDestination(); out.connect(rec); headOut.connect(rec); ui.connect(rec); window.__soundRec = rec.stream; window.__soundCtx = ctx; }
+  if (!offline && /[?&]soundrec\b/.test(location.search)) { const rec = ctx.createMediaStreamDestination(); for (const n of last ? [last] : [out, headOut, ui]) n.connect(rec); window.__soundRec = rec.stream; window.__soundCtx = ctx; }
   const duck = (at, to, lasts) => env(hush.gain, at, [[0, 1], [0.012, to], [lasts * 0.55, to], [lasts, 1]]);
   // (what is always there, wind and the like, steps back for what is loud)
   const beds = G(1);
