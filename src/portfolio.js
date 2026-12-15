@@ -21,7 +21,7 @@ const growth = (since) => {
   return `<div class="growth"><div class="gh"><span>EXPERIENCE</span><span>ตั้งแต่ปี ${since}</span></div><svg viewBox="0 0 320 320"><text x="${C}" y="58" class="big">${years}</text><text x="${C}" y="76" class="unit">${years > 1 ? 'YEARS' : 'YEAR'}</text>${rows}</svg></div>`;
 };
 const SKILLS = [
-  ['Languages & markup', 'JavaScript · TypeScript · Python · PHP · CSS · Lua / Luau · SQL · HTML'],
+  ['Languages & markup', 'JavaScript · TypeScript · Python · PHP · CSS · SQL · HTML'],
   ['Front end', 'React · Next.js · Vite · Tailwind CSS · Three.js · WordPress'],
   ['Back end', 'Node.js · Express.js · Python (FastAPI) · PHP · REST APIs · Webhooks'],
   ['Databases & Server', 'PostgreSQL · MySQL · Redis · Linux · Docker · Nginx'],

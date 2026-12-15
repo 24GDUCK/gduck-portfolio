@@ -18,7 +18,7 @@ fs.writeFileSync(path.join(audio, 'manifest.json'), `${JSON.stringify(fs.readdir
 put('LICENCE-NOTES.md', 'LICENCE-NOTES.md');
 // the destruction engine's own licence and the notices of what it is built on
 put('vendor/three-avbd/LICENSE', 'LICENSE-three-avbd.txt');
-put('vendor/three-avbd/THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md');
+fs.appendFileSync(path.join(dist, 'me-mit.md'), `\n\n${fs.readFileSync(path.join(here, 'vendor/three-avbd/THIRD_PARTY_NOTICES.md'), 'utf8')}`);
 
 let bytes = 0;
 const walk = (dir) => {

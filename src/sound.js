@@ -21,6 +21,8 @@ const WANTED = 48000;
 // the six notes the circles of a blast are written to, lowest circle first
 const NOTES = [110.0, 130.81, 146.83, 164.81, 196.0, 220.0];
 const RECORDINGS = 'audio/';
+// (Safari on iPhone cannot decode Vorbis: it gets the same recordings as AAC)
+const EXT = typeof Audio === 'function' && !new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'm4a' : 'ogg';
 
 export function createSound({ offline = 0 } = {}) {
   const AC = window.AudioContext ?? window.webkitAudioContext;
@@ -49,7 +51,8 @@ export function createSound({ offline = 0 } = {}) {
   // ---- what everything passes through
   const mix = G(1), hush = G(1), ears = F('lowpass', 20000, 0.5), pre = G(0.5), press = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper(), out = G(0.9);
   Object.assign(press.threshold, { value: -6 }); Object.assign(press.knee, { value: 6 }); Object.assign(press.ratio, { value: 8 }); Object.assign(press.attack, { value: 0.003 }); Object.assign(press.release, { value: 0.3 });
-  soft.curve = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh(((i - 1024) / 1024) * 1.5) / Math.tanh(1.5));
+  const TANH = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh(((i - 1024) / 1024) * 1.5) / Math.tanh(1.5));
+  soft.curve = TANH;
   soft.oversample = '2x';
   chain(mix, hush, ears, pre, press, soft, out, ctx.destination);
   // (the ringing of ears is not dulled with the rest: it is inside the head)
@@ -59,7 +62,7 @@ export function createSound({ offline = 0 } = {}) {
   // (it has a squeeze of its own, so that its parts together never go over; and with the world stepped back, the two never do)
   const head = G(1), headPress = ctx.createDynamicsCompressor(), headSoft = ctx.createWaveShaper();
   Object.assign(headPress.threshold, { value: -10 }); Object.assign(headPress.knee, { value: 4 }); Object.assign(headPress.ratio, { value: 10 }); Object.assign(headPress.attack, { value: 0.002 }); Object.assign(headPress.release, { value: 0.15 });
-  headSoft.curve = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh(((i - 1024) / 1024) * 1.5) / Math.tanh(1.5));
+  headSoft.curve = TANH;
   const headOut = G(0.6);
   chain(head, headPress, headSoft, headOut, ctx.destination);
   // (a menu's sounds are nobody's and nowhere: they are heard as they are, whatever the world is doing)
@@ -118,7 +121,7 @@ export function createSound({ offline = 0 } = {}) {
     // (?bare: as a copy of the repo sounds, with no recordings)
     if (!new URLSearchParams(location.search).has('bare')) try { const r = await fetch(`${RECORDINGS}manifest.json`); if (r.ok) names = await r.json(); } catch { /* none: all of it is made here */ }
     const get = (list) => Promise.all(list.map(async (name) => {
-      try { const r = await fetch(`${RECORDINGS}${name}.ogg`); if (r.ok) buffers[name] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch { /* that one is done without */ }
+      try { const r = await fetch(`${RECORDINGS}${name}.${EXT}`); if (r.ok) buffers[name] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch { /* that one is done without */ }
     }));
     const first = ['slash', 'shing', 'clang', 'bladering', 'cuthit', 'glint'];
     await get(names.filter((n) => first.includes(n)));
@@ -889,7 +892,7 @@ export function createSound({ offline = 0 } = {}) {
       }
       if (o.what === 'hit') {
         const much = Math.min(1, (o.welds ?? 0) / 40 + (o.trees ?? 0) * 0.3 + (o.ground ?? 0) / 200);
-        play('cuthit', { at, gain: 0.75 + 0.25 * much, to: head });
+        play('cuthit', { at, gain: 0.75 + 0.25 * much, to: head, shape: [[0, 1], [1.5, 0.5], [2, 0.001]] })?.stop(at + 2);
         if (!buffers.cuthit) {
           const thud = O('sine', 95), e = G(0);
           env(thud.frequency, at, [[0, 110], [0.35, 42]], true);

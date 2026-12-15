@@ -6,9 +6,9 @@ Code MIT. The world and everything in it is made in code by Patch.
 - The spell medallions (`ui/1.webp` to `ui/9.webp`): painted with image models
   (Nano Banana 2.1) from Patch's direction and the game's own frames.
 - Destruction: three-avbd by Steven Bobyn (MIT), with parts after Chris Giles and Erin Catto (MIT); see
-  `LICENSE-three-avbd.txt` and `THIRD_PARTY_NOTICES.md`. The way things are built to break is from Patch's
+  `LICENSE-three-avbd.txt` and `me-mit.md`. The way things are built to break is from Patch's
   destruction block (MIT).
-- three.js 0.186.1 (MIT), see `THIRD-PARTY-NOTICES.md`.
+- three.js 0.186.1 (MIT), see `me-mit.md`.
 
 ## Sound
 

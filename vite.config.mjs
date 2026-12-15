@@ -22,6 +22,6 @@ export default {
     modulePreload: { polyfill: false },
     chunkSizeWarningLimit: 8000,
     // three's notice, and any other library's, into the release
-    license: { fileName: 'THIRD-PARTY-NOTICES.md' },
+    license: { fileName: 'me-mit.md' },
   },
 };
