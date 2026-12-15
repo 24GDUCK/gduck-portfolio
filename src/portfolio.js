@@ -251,7 +251,8 @@ export function createPortfolio({ spells, reset }) {
     const pool = ch === 'experience' ? [3, 4, 0, 1, 6] : [0, 1, 3, 4, 5, 6];
     let k; do k = pool[Math.floor(Math.random() * pool.length)]; while (k === last && pool.length > 1); last = k;
     const [sx, sy, ex, ey] = STROKES[k];
-    if (!spells.live) { spells.cue?.('cleave', { what: 'release' }).then(() => setTimeout(() => { spells.cue?.('cleave', { what: 'hit', trees: 1 }); r(k); }, 330)); return; }
+    // (before the world is up, the same cues a real stroke gives, at the same times, so it sounds just as it will once it is)
+    if (!spells.live) { const c = (w, o) => spells.cue?.(w, o); c('cleave', { what: 'draw' }); setTimeout(() => c('cleave', { what: 'release', span: 1.5 }).then(() => setTimeout(() => { c('cleave', { what: 'hit', welds: 6, pieces: 272, trees: 1, ground: 118 }); setTimeout(() => { for (const [x, z] of [[-9.8, 15.4], [12.7, 20.7], [-12.5, 12], [9, 9.5], [15, 18.5], [-31, 23]]) c('treeShake', { x, z }); }, 260); r(k); }, 327)), 85); return; }
     spells.ready?.();
     plan = [...Array(3).fill({ down: true }), ...Array(3).fill({ down: false }), ...Array(3).fill({ down: false, sw: { x: sx * 0.6, y: sy * 0.6 } }),
       ...Array(2).fill({ down: true }), ...Array(10).fill({ down: true, sw: { x: (ex - sx) * 0.15, y: (ey - sy) * 0.125 } }), { down: false }];
