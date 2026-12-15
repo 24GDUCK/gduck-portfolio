@@ -101,7 +101,12 @@ const scene = new THREE.Scene();
 lap('start');
 const air = createAir();
 const sound = q.has('nosound') || (capture && !q.get('sound')) ? null : (() => { try { return createSound({ offline: capture ? Number(q.get('sound')) : 0 }); } catch (e) { console.warn('no sound:', e); return null; } })();
-const late = { live: false, ready: () => spells?.ready?.(), press: () => spells?.press(), release: () => spells?.release(), cue: async (w, o) => { if (!sound) return; sound.wake(); await Promise.race([sound.cleaveLoaded, new Promise((r) => setTimeout(r, 6000))]); sound.cue(w, o); } };
+const late = { live: false, ready: () => spells?.ready?.(), press: () => spells?.press(), release: () => spells?.release(), cue: async (w, o) => { if (!sound) return; sound.wake(); await Promise.race([sound.ready, new Promise((r) => setTimeout(r, 6000))]); sound.cue(w, o); } };
+// A turn of the page lands with the same sound on every screen: what a stroke happens to cut differs with the shape
+// of the screen (a phone's is tall), so the hit and the leaves after it are always these, taken from a wide one.
+const PAGE_SHAKES = [[-9.8, 15.4], [12.7, 20.7], [-12.5, 12], [9, 9.5], [15, 18.5], [-31, 23]];
+late.turning = -1e9;
+late.pageHit = (after = 0) => { sound?.cue('cleave', { what: 'hit', welds: 6, pieces: 272, trees: 1, ground: 118, after }); for (const [x, z] of PAGE_SHAKES) sound?.cue('treeShake', { x, z, after: after + 0.26 }); };
 const folio = createPortfolio({ spells: late, reset: () => { if (late.live) resetMeadow(); } });
 renderer.domElement.style.pointerEvents = 'none';
 // (the page is read first: the loading ring is let go and the words drawn before the world takes the processor)
@@ -169,7 +174,7 @@ fitting.push(() => time.resize(innerHeight * renderer.getPixelRatio()));
 // (the Cleave draws its stroke in the scene and runs its own instant; its sounds go to the sound, which is made further down)
 const cutTip = document.getElementById('cut-tip');
 const giant = null;
-const cleave = staff && !duelling ? createCleave({ air, world, ruin, fx, scene, camera, heard: (what, o) => sound?.cue(what, o) }) : null;
+const cleave = staff && !duelling ? createCleave({ air, world, ruin, fx, scene, camera, heard: (what, o) => { if (performance.now() - late.turning < 3000 && (what === 'treeShake' || o?.what === 'hit')) { if (o?.what === 'hit') late.pageHit(); return; } sound?.cue(what, o); } }) : null;
 const spells = staff && !duelling ? createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, camera, walker, dom: renderer.domElement }) : null;
 input.lockable = false;
 fitting.push(() => post.resize());

@@ -22,7 +22,7 @@ const WANTED = 48000;
 const NOTES = [110.0, 130.81, 146.83, 164.81, 196.0, 220.0];
 const RECORDINGS = 'audio/';
 // (Safari on iPhone cannot decode Vorbis: it gets the same recordings as AAC)
-const EXT = typeof Audio === 'function' && !new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'm4a' : 'ogg';
+const EXT = typeof Audio === 'function' && (/[?&]m4a\b/.test(location.search) || !new Audio().canPlayType('audio/ogg; codecs="vorbis"')) ? 'm4a' : 'ogg';
 
 export function createSound({ offline = 0 } = {}) {
   const AC = window.AudioContext ?? window.webkitAudioContext;
@@ -67,6 +67,8 @@ export function createSound({ offline = 0 } = {}) {
   chain(head, headPress, headSoft, headOut, ctx.destination);
   // (a menu's sounds are nobody's and nowhere: they are heard as they are, whatever the world is doing)
   const ui = G(1); ui.connect(ctx.destination);
+  // (?soundrec: everything heard is also handed out as a stream, so that it can be recorded and compared)
+  if (!offline && /[?&]soundrec\b/.test(location.search)) { const rec = ctx.createMediaStreamDestination(); out.connect(rec); headOut.connect(rec); ui.connect(rec); window.__soundRec = rec.stream; window.__soundCtx = ctx; }
   const duck = (at, to, lasts) => env(hush.gain, at, [[0, 1], [0.012, to], [lasts * 0.55, to], [lasts, 1]]);
   // (what is always there, wind and the like, steps back for what is loud)
   const beds = G(1);
@@ -133,13 +135,6 @@ export function createSound({ offline = 0 } = {}) {
     if (!names.length) console.info('Sound: playing with no recordings, only what is made in code. MISSING_ASSETS.md in the repo says what the published game adds and how to get it: node tools/sounds.mjs fetch');
     for (const name of ['slam', 'deep', 'boom', 'far', 'tail']) turned(name);
     loaded = true;
-    // (?soundcheck: what this device got, shown on the page, for a phone with no console)
-    if (new URLSearchParams(location.search).has('soundcheck')) {
-      const d = document.createElement('pre');
-      d.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#000c;color:#0f0;font:12px monospace;white-space:pre-wrap';
-      const show = () => { d.textContent = `format ${EXT}  rate ${RATE}  state ${ctx.state}\nloaded ${Object.keys(buffers).length}/${names.length} ${names.filter((n) => !buffers[n]).map((n) => `MISSING ${n}`).join(' ')}\n${navigator.userAgent}`; };
-      show(); setInterval(show, 1000); document.body.append(d);
-    }
   })();
   const back = {};
   /** A recording turned round, so that it swells to where it began. */
@@ -858,7 +853,8 @@ export function createSound({ offline = 0 } = {}) {
   /** Something that happens at an instant. */
   let cleaveDraw = null;
   function cue(what, o) {
-    const at = t();
+    // (`after`: the sound is put that far ahead on the sound card's clock, which a busy page cannot make late)
+    const at = t() + (o?.after ?? 0);
     // The Cleave: a soft glowing swoosh while the line is drawn; let go, a short ringing swoosh like a blade drawn,
     // and the world falls silent for the frozen instant; then the cut lands, a deep heavy hit, and stone grinds as
     // the halves begin to slide, with masonry breaking under it.
