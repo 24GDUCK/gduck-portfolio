@@ -292,7 +292,7 @@ export async function createWorld({ air, scene, say, turn }) {
   await turn();
   {
     const N = DN, h = heightData = new Uint16Array(N * N * 4), kind = kindMap = new Uint8Array(N * N * 4);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) { if ((j & 31) === 31) await turn(); for (let i = 0; i < N; i++) {
       const x = MAP.x0 + ((i + 0.5) / N) * MAP.size, z = MAP.z0 + ((j + 0.5) / N) * MAP.size, k = (j * N + i) * 4, y = ground(x, z);
       madeAt[j * N + i] = y; h[(j * N + i) * 4] = THREE.DataUtils.toHalfFloat(y);
       // the path, the lanes that leave it for each door, and the yards trodden bare
@@ -307,6 +307,7 @@ export async function createWorld({ air, scene, say, turn }) {
       kind[k] = Math.max(path, dune) * 255; kind[k + 2] = drift * (1 - dune) * 255; kind[k + 3] = grass * (1 - dune) * 255;
       if (dune > 0) { kind[k + 1] = shore * (1 - dune) * 255; continue; }
       kind[k + 1] = shore * 255; kind[k + 2] = drift * 255; kind[k + 3] = grass * 255;
+    }
     }
     const tex = (data, format, type) => { const t = new THREE.DataTexture(data, N, N, format, type); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
     U.tHeight.value = tex(h, THREE.RGBAFormat, THREE.HalfFloatType);
@@ -676,7 +677,8 @@ export async function createWorld({ air, scene, say, turn }) {
   tree(-36, -30, { h: 10, spread: 4.6 });
   tree(14, -44, { h: 8.5, spread: 3.8, pal: WARM });
   for (const [x, z, h] of [[-40, -14, 17], [-44, -3, 15], [39, -26, 17], [43, -12, 14.5], [-33, -43, 16], [18, -55, 17.5], [-12, -58, 15.5], [-46, 12, 16], [46, 6, 15]]) pine(x, z, h);
-  for (let i = 0; i < 20; i++) { const x = -46 - R() * 20, z = 4 + R() * 32; if (R() < 0.25) pine(x, z, 12 + 5 * R()); else tree(x, z, { h: 8 + 4 * R(), spread: 3.6 + 1.4 * R(), pal: R() < 0.4 ? WARM : GREEN, lean: (R() - 0.5) * 0.8 }); }
+  await turn();
+  for (let i = 0; i < 20; i++) { if (i % 5 === 4) await turn(); const x = -46 - R() * 20, z = 4 + R() * 32; if (R() < 0.25) pine(x, z, 12 + 5 * R()); else tree(x, z, { h: 8 + 4 * R(), spread: 3.6 + 1.4 * R(), pal: R() < 0.4 ? WARM : GREEN, lean: (R() - 0.5) * 0.8 }); }
   for (const [x, z, r] of [[-12.5, 12, 1.1], [15, 18.5, 0.9], [-20, 1, 1.0], [25.5, -10, 1.1], [-17, -22, 0.9], [9, 9.5, 0.8], [-7, -6, 0.9], [12, -20, 1.0], [-27, 13, 1.1], [33, 20, 1.0], [-3, -40, 0.9], [22, -33, 1.0], [26, 14, 0.8]]) bush(x, z, r, R() < 0.4 ? WARM : GREEN);
 
   // ===================================================================================================== rocks and stones
