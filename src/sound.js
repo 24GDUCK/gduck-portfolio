@@ -133,6 +133,13 @@ export function createSound({ offline = 0 } = {}) {
     if (!names.length) console.info('Sound: playing with no recordings, only what is made in code. MISSING_ASSETS.md in the repo says what the published game adds and how to get it: node tools/sounds.mjs fetch');
     for (const name of ['slam', 'deep', 'boom', 'far', 'tail']) turned(name);
     loaded = true;
+    // (?soundcheck: what this device got, shown on the page, for a phone with no console)
+    if (new URLSearchParams(location.search).has('soundcheck')) {
+      const d = document.createElement('pre');
+      d.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;margin:0;padding:8px;background:#000c;color:#0f0;font:12px monospace;white-space:pre-wrap';
+      const show = () => { d.textContent = `format ${EXT}  rate ${RATE}  state ${ctx.state}\nloaded ${Object.keys(buffers).length}/${names.length} ${names.filter((n) => !buffers[n]).map((n) => `MISSING ${n}`).join(' ')}\n${navigator.userAgent}`; };
+      show(); setInterval(show, 1000); document.body.append(d);
+    }
   })();
   const back = {};
   /** A recording turned round, so that it swells to where it began. */
