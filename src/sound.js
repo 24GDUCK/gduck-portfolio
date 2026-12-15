@@ -56,7 +56,9 @@ export function createSound({ offline = 0 } = {}) {
   // (a phone's speaker cannot move as far as the deepest notes ask of it, and rattles when made to: below what it can
   // play is taken out)
   let speaker = ctx.destination, last = null;
-  if (PHONE && !offline) { speaker = G(1); last = F('highpass', 110, 0.6); chain(speaker, last, ctx.destination); }
+  // (and its speaker rings at the top of hearing, the steel and glints with it, with no low end left to sit under them:
+  // that part is taken down, so that what is heard keeps the balance it has on a computer)
+  if (PHONE && !offline) { speaker = G(1); const bite = F('peaking', 3500, 0.9), top = F('highshelf', 7000); bite.gain.value = -6; top.gain.value = -4; last = top; chain(speaker, F('highpass', 110, 0.6), bite, top, ctx.destination); }
   const mix = G(1), hush = G(1), ears = F('lowpass', 20000, 0.5), pre = G(0.5), press = ctx.createDynamicsCompressor(), soft = ctx.createWaveShaper(), out = G(0.9);
   Object.assign(press.threshold, { value: -6 }); Object.assign(press.knee, { value: 6 }); Object.assign(press.ratio, { value: 8 }); Object.assign(press.attack, { value: 0.003 }); Object.assign(press.release, { value: 0.3 });
   const TANH = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh(((i - 1024) / 1024) * 1.5) / Math.tanh(1.5));
