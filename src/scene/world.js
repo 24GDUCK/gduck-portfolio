@@ -664,18 +664,18 @@ export async function createWorld({ air, scene, say, turn }) {
     for (let i = 0; i < 2; i++) clump(V(x + (R() - 0.5) * r * 1.5, y + r * 0.34, z + (R() - 0.5) * r * 1.5), r * 0.62, pal, mid, { leaf: 0.15, dens: 170, squash: 0.7 });
     end();
   }
-  tree(-9, 15, { h: 11.5, spread: 5.2, lean: -0.6 });
-  tree(12.5, 21, { h: 9, spread: 4.2, pal: WARM });
-  tree(-23, -2, { h: 10, spread: 4.6, pal: WARM, lean: 0.5 });
-  tree(23, -13, { h: 10.5, spread: 4.8 });
-  tree(-14, -25, { h: 9.5, spread: 4.4 });
-  tree(-31, 23, { h: 10, spread: 4.6 });
-  tree(31, 27, { h: 9.5, spread: 4.4, pal: WARM });
-  tree(-5, -47, { h: 11, spread: 5 });
-  tree(27, -39, { h: 9, spread: 4.2, pal: WARM });
-  tree(29, 11.5, { h: 8.5, spread: 3.8, lean: -0.8 });
-  tree(-36, -30, { h: 10, spread: 4.6 });
-  tree(14, -44, { h: 8.5, spread: 3.8, pal: WARM });
+  tree(-9, 15, { h: 11.5, spread: 5.2, lean: -0.6 }); await turn();
+  tree(12.5, 21, { h: 9, spread: 4.2, pal: WARM }); await turn();
+  tree(-23, -2, { h: 10, spread: 4.6, pal: WARM, lean: 0.5 }); await turn();
+  tree(23, -13, { h: 10.5, spread: 4.8 }); await turn();
+  tree(-14, -25, { h: 9.5, spread: 4.4 }); await turn();
+  tree(-31, 23, { h: 10, spread: 4.6 }); await turn();
+  tree(31, 27, { h: 9.5, spread: 4.4, pal: WARM }); await turn();
+  tree(-5, -47, { h: 11, spread: 5 }); await turn();
+  tree(27, -39, { h: 9, spread: 4.2, pal: WARM }); await turn();
+  tree(29, 11.5, { h: 8.5, spread: 3.8, lean: -0.8 }); await turn();
+  tree(-36, -30, { h: 10, spread: 4.6 }); await turn();
+  tree(14, -44, { h: 8.5, spread: 3.8, pal: WARM }); await turn();
   for (const [x, z, h] of [[-40, -14, 17], [-44, -3, 15], [39, -26, 17], [43, -12, 14.5], [-33, -43, 16], [18, -55, 17.5], [-12, -58, 15.5], [-46, 12, 16], [46, 6, 15]]) pine(x, z, h);
   await turn();
   for (let i = 0; i < 20; i++) { if (i % 5 === 4) await turn(); const x = -46 - R() * 20, z = 4 + R() * 32; if (R() < 0.25) pine(x, z, 12 + 5 * R()); else tree(x, z, { h: 8 + 4 * R(), spread: 3.6 + 1.4 * R(), pal: R() < 0.4 ? WARM : GREEN, lean: (R() - 0.5) * 0.8 }); }
