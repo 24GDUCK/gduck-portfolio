@@ -104,6 +104,8 @@ const sound = q.has('nosound') || (capture && !q.get('sound')) ? null : (() => {
 const late = { live: false, ready: () => spells?.ready?.(), press: () => spells?.press(), release: () => spells?.release(), cue: async (w, o) => { if (!sound) return; sound.wake(); await Promise.race([sound.cleaveLoaded, new Promise((r) => setTimeout(r, 6000))]); sound.cue(w, o); } };
 const folio = createPortfolio({ spells: late, reset: () => { if (late.live) resetMeadow(); } });
 renderer.domElement.style.pointerEvents = 'none';
+// (the page is read first: the loading ring is let go and the words drawn before the world takes the processor)
+if (!capture) await new Promise((r) => setTimeout(r, 1500));
 await turn();
 const world = await createWorld({ air, renderer, scene, say, turn });
 const camera = new THREE.PerspectiveCamera(world.fov, innerWidth / innerHeight, 0.12, world.far);
