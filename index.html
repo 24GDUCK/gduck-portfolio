@@ -137,41 +137,47 @@
       #poster { position: fixed; inset: -4vh; background: #08070a url(works/poster.webp) center / cover no-repeat; filter: blur(1.6vh) brightness(.8); transition: opacity .8s ease, filter .8s ease; pointer-events: none; }
       #poster.off { opacity: 0; filter: blur(0) brightness(1); }
       @keyframes bootspin { to { transform: rotate(360deg); } }
-      /* Phones only: a question, then a count of five, while the world behind is made. */
+      /* Phones only: a question, then a count of ten, while the world behind is made. The page is busy making the
+         world as this runs, so all of it moves by transform and opacity alone: the count is a strip of numbers stepped
+         upward, not text rewritten. */
       @font-face { font-family: 'Kanit TH'; src: url(fonts/kanit-th-400.woff2) format('woff2'); font-weight: 450 549; font-display: swap; unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
-      #boot .tease { display: none; }
-      #boot.phone { background: radial-gradient(circle at 50% 50%, #2a0608 0, #08070a 62%); }
-      #boot.phone .tease { display: block; position: absolute; left: 6vw; right: 6vw; bottom: calc(50% + 92px); text-align: center; font-family: 'Kanit TH', 'Leelawadee UI', sans-serif; font-weight: 500; }
+      #boot .tease, #boot .cnt { display: none; }
+      #boot.phone { background: radial-gradient(circle at 50% 50%, #1c0506 0, #08070a 60%); }
+      #boot.phone::before { content: ''; position: absolute; left: calc(50% - 170px); top: calc(50% - 170px); width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, #ff1e1440, #ff1e1400 66%); animation: breathe 2.6s ease-in-out infinite; }
+      #boot.phone .tease { display: block; position: absolute; left: 6vw; right: 6vw; bottom: calc(50% + 108px); text-align: center; font-family: 'Kanit TH', 'Leelawadee UI', sans-serif; font-weight: 500; }
       #boot .tease > * { margin: 0; opacity: 0; animation: teasein .7s ease .2s forwards; }
-      #boot .tease h2 { font-size: clamp(20px, 6.6vw, 32px); font-weight: 500; line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 0 18px #ff1e1499; }
-      #boot .tease p { position: static; width: auto; margin-top: 10px; font: 500 clamp(14px, 4.2vw, 18px)/1.5 'Kanit TH', 'Leelawadee UI', sans-serif; letter-spacing: 0; color: #ffbeb4; animation-delay: 1.1s; }
+      #boot .tease small { display: block; margin-bottom: 14px; font: 600 10px Consolas, 'Cascadia Mono', monospace; letter-spacing: .42em; margin-right: -.42em; color: #ff1e14; }
+      #boot .tease small::after { content: ''; display: block; width: 34px; height: 1px; margin: 10px auto 0; background: #ff1e14; box-shadow: 0 0 8px #ff1e14; }
+      #boot .tease h2 { font-size: clamp(21px, 6.8vw, 34px); font-weight: 500; line-height: 1.3; white-space: nowrap; color: #fff; text-shadow: 0 0 22px #ff1e14aa, 0 0 2px #ff8a80; animation-delay: .45s; }
+      #boot .tease p { position: static; width: auto; margin-top: 10px; font: 500 clamp(14px, 4.2vw, 18px)/1.5 'Kanit TH', 'Leelawadee UI', sans-serif; letter-spacing: 0; color: #ffbeb4; animation-delay: 1.2s; }
       #boot .tease p + p { animation-delay: 2s; }
-      #boot .tease em { font-style: normal; color: #ff1e14; }
-      #boot.phone .ring b { font-size: 44px; }
-      #boot.phone .ring b.pop { animation: bootpop .45s ease; }
+      #boot .tease em { font-style: normal; color: #ff1e14; text-shadow: 0 0 10px #ff1e1488; }
+      #boot.phone .ring { width: 150px; height: 150px; opacity: 0; animation: teasein .6s ease 2.4s forwards; }
+      #boot.phone .ring b { display: none; }
+      #boot.phone .cnt { display: block; position: absolute; inset: 0; margin: auto; width: 2em; height: 1.4em; overflow: hidden; text-align: center; font: 700 54px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; color: #ff1e14; text-shadow: 0 0 12px #ff4a3a; animation: bootpop 1s cubic-bezier(.2, .7, .2, 1) 2.8s 10; }
+      #boot.phone .cnt span { display: block; animation: cntroll 10s steps(10) 2.8s forwards; }
+      #boot.phone #boot-n { top: calc(50% + 100px); left: calc(50% - 75px); width: 150px; height: 2px; overflow: hidden; font-size: 0; border-radius: 2px; background: #ff1e1430; }
+      #boot.phone #boot-n::after { content: ''; position: absolute; inset: 0; background: #ff1e14; box-shadow: 0 0 8px #ff1e14; transform: scaleX(0); transform-origin: 0 50%; animation: cntfill 10s linear 2.8s forwards; }
       @keyframes teasein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-      @keyframes bootpop { from { transform: scale(1.6); opacity: .3; } }
-      @media (prefers-reduced-motion: reduce) { #boot .tease > * { animation-duration: .01s; } #boot.phone .ring b.pop { animation: none; } }
+      @keyframes bootpop { from { transform: scale(1.35); opacity: .35; } }
+      @keyframes cntroll { to { transform: translateY(-14em); } }
+      @keyframes cntfill { to { transform: scaleX(1); } }
     </style>
   </head>
   <body>
-    <div id="boot"><div class="tease"><h2>“คุณเคยอยากรู้ความลับไหม”</h2><p>บางความลับต้องรอหน่อย</p><p>งั้นรอ <em>5 วินาที</em> เพื่อดูความลับนี้</p></div><div class="ring"><i></i><i></i><i></i><b>G</b></div><p id="boot-n">LOADING 0%</p></div>
+    <div id="boot"><div class="tease"><small>G-DUCK · SECRET</small><h2>“คุณเคยอยากรู้ความลับไหม”</h2><p>บางความลับต้องรอหน่อย</p><p>งั้นรอ <em>10 วินาที</em> เพื่อดูความลับนี้</p></div><div class="ring"><i></i><i></i><i></i><b>G</b><div class="cnt"><span>10<br>9<br>8<br>7<br>6<br>5<br>4<br>3<br>2<br>1<br>G</span></div></div><p id="boot-n">LOADING 0%</p></div>
     <script>
       (() => {
-        const t0 = 0, n = document.getElementById('boot-n'), box = document.getElementById('boot');
+        const t0 = performance.now(), n = document.getElementById('boot-n'), box = document.getElementById('boot');
         let loaded = false, pct = 0;
-        // (a phone: the words come in for 2.8 s, then five seconds are counted)
-        const phone = matchMedia('(max-width: 640px)').matches, lead = 2800, hold = phone ? lead + 5000 : 1100, digit = box.querySelector('b');
+        // (a phone: the words come in for 2.8 s, then ten seconds are counted, by the stylesheet)
+        const phone = matchMedia('(max-width: 640px)').matches, hold = phone ? 12800 : 1100;
         if (phone) box.classList.add('phone');
         const tick = () => {
           const ms = performance.now() - t0, t = ms / hold;
-          if (phone) {
-            const d = ms < lead || ms >= hold ? 'G' : String(Math.ceil((hold - ms) / 1000));
-            if (d !== digit.textContent) { digit.textContent = d; digit.classList.remove('pop'); void digit.offsetWidth; digit.classList.add('pop'); }
-          }
           // (it goes when the page is there to read, not at a set time: on a slow phone that is later)
           loaded = !!document.getElementById('folio');
-          pct = Math.max(pct, Math.min(loaded ? 100 : 95, Math.round(100 * (1 - Math.pow(1 - Math.min(t, 1), 2)))));
+          pct = Math.max(pct, Math.min(loaded && t >= 1 ? 100 : 95, Math.round(100 * (1 - Math.pow(1 - Math.min(t, 1), 2)))));
           if (loaded && t >= 1) pct = 100;
           n.textContent = `LOADING ${pct}%`;
           if (pct >= 100) { box.classList.add('done'); return; }
