@@ -137,9 +137,10 @@
       #poster { position: fixed; inset: -4vh; background: #08070a url(works/poster.webp) center / cover no-repeat; filter: blur(1.6vh) brightness(.8); transition: opacity .8s ease, filter .8s ease; pointer-events: none; }
       #poster.off { opacity: 0; filter: blur(0) brightness(1); }
       @keyframes bootspin { to { transform: rotate(360deg); } }
-      /* Phones only: a question, then a count of ten, while the world behind is made. The page is busy making the
-         world as this runs, so all of it moves by transform and opacity alone: the count is a strip of numbers stepped
-         upward, not text rewritten. */
+      /* Phones only: a question, then a count from ten to nought. Making the world stops the whole screen for moments
+         at a time (the card builds its shaders), so nothing that must move evenly is shown while it is made: the
+         words stand, and the count begins (.go) only when the world is there, and nothing is drawn behind it until
+         it is over. The count moves by transform and opacity alone: a strip of numbers stepped upward. */
       @font-face { font-family: 'Kanit TH'; src: url(fonts/kanit-th-400.woff2) format('woff2'); font-weight: 450 549; font-display: swap; unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
       #boot .tease, #boot .cnt { display: none; }
       #boot.phone { background: radial-gradient(circle at 50% 50%, #1c0506 0, #08070a 60%); }
@@ -152,12 +153,15 @@
       #boot .tease p { position: static; width: auto; margin-top: 10px; font: 500 clamp(14px, 4.2vw, 18px)/1.5 'Kanit TH', 'Leelawadee UI', sans-serif; letter-spacing: 0; color: #ffbeb4; animation-delay: 1.2s; }
       #boot .tease p + p { animation-delay: 2s; }
       #boot .tease em { font-style: normal; color: #ff1e14; text-shadow: 0 0 10px #ff1e1488; }
-      #boot.phone .ring { width: 150px; height: 150px; opacity: 0; animation: teasein .6s ease 2.4s forwards; }
+      #boot.phone .ring { width: 150px; height: 150px; opacity: 0; }
+      #boot.phone.go .ring { animation: teasein .5s ease forwards; }
       #boot.phone .ring b { display: none; }
-      #boot.phone .cnt { display: block; position: absolute; inset: 0; margin: auto; width: 2em; height: 1.4em; overflow: hidden; text-align: center; font: 700 54px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; color: #ff1e14; text-shadow: 0 0 12px #ff4a3a; animation: bootpop 1s cubic-bezier(.2, .7, .2, 1) 2.8s 10; }
-      #boot.phone .cnt span { display: block; animation: cntroll 10s steps(10) 2.8s forwards; }
-      #boot.phone #boot-n { top: calc(50% + 100px); left: calc(50% - 75px); width: 150px; height: 2px; overflow: hidden; font-size: 0; border-radius: 2px; background: #ff1e1430; }
-      #boot.phone #boot-n::after { content: ''; position: absolute; inset: 0; background: #ff1e14; box-shadow: 0 0 8px #ff1e14; transform: scaleX(0); transform-origin: 0 50%; animation: cntfill 10s linear 2.8s forwards; }
+      #boot.phone .cnt { display: block; position: absolute; inset: 0; margin: auto; width: 2em; height: 1.4em; overflow: hidden; text-align: center; font: 700 54px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; color: #ff1e14; text-shadow: 0 0 12px #ff4a3a; will-change: transform, opacity; }
+      #boot.phone .cnt span { display: block; will-change: transform; }
+      #boot.phone.go .cnt { animation: bootpop 1s cubic-bezier(.2, .7, .2, 1) .6s 11; }
+      #boot.phone.go .cnt span { animation: cntroll 10s steps(10) .6s forwards; }
+      #boot.phone.go #boot-n { top: calc(50% + 100px); left: calc(50% - 75px); width: 150px; height: 2px; overflow: hidden; font-size: 0; border-radius: 2px; background: #ff1e1430; }
+      #boot.phone.go #boot-n::after { content: ''; position: absolute; inset: 0; background: #ff1e14; box-shadow: 0 0 8px #ff1e14; transform: scaleX(0); transform-origin: 0 50%; animation: cntfill 10s linear .6s forwards; }
       @keyframes teasein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       @keyframes bootpop { from { transform: scale(1.35); opacity: .35; } }
       @keyframes cntroll { to { transform: translateY(-14em); } }
@@ -165,22 +169,35 @@
     </style>
   </head>
   <body>
-    <div id="boot"><div class="tease"><small>G-DUCK · SECRET</small><h2>“คุณเคยอยากรู้ความลับไหม”</h2><p>บางความลับต้องรอหน่อย</p><p>งั้นรอ <em>10 วินาที</em> เพื่อดูความลับนี้</p></div><div class="ring"><i></i><i></i><i></i><b>G</b><div class="cnt"><span>10<br>9<br>8<br>7<br>6<br>5<br>4<br>3<br>2<br>1<br>G</span></div></div><p id="boot-n">LOADING 0%</p></div>
+    <div id="boot"><div class="tease"><small>G-DUCK · SECRET</small><h2>“คุณเคยอยากรู้ความลับไหม”</h2><p>บางความลับต้องรอหน่อย</p><p>งั้นรอ <em>10 วินาที</em> เพื่อดูความลับนี้</p></div><div class="ring"><i></i><i></i><i></i><b>G</b><div class="cnt"><span>10<br>9<br>8<br>7<br>6<br>5<br>4<br>3<br>2<br>1<br>0</span></div></div><p id="boot-n">LOADING 0%</p></div>
     <script>
       (() => {
         const t0 = performance.now(), n = document.getElementById('boot-n'), box = document.getElementById('boot');
-        let loaded = false, pct = 0;
-        // (a phone: the words come in for 2.8 s, then ten seconds are counted, by the stylesheet)
-        const phone = matchMedia('(max-width: 640px)').matches, hold = phone ? 12800 : 1100;
+        let loaded = false, pct = 0, go = 0, prev = t0, busy = t0;
+        const phone = matchMedia('(max-width: 640px)').matches;
         if (phone) box.classList.add('phone');
+        // (main.js draws nothing behind a phone's count: it is told when the count is over)
+        const done = () => { box.classList.add('done'); dispatchEvent(new Event('bootdone')); };
         const tick = () => {
-          const ms = performance.now() - t0, t = ms / hold;
+          const ms = performance.now() - t0, t = ms / 1100;
+          if (phone) {
+            // The words come in for 2.8 s. The count waits for the world (its poster is let go) and then for the page
+            // to have been at rest for 0.8 s (no frame late), or 25 s if that never comes; then 0.6 s for the ring, ten
+            // seconds counted, and 0.6 s on the nought.
+            if (ms + t0 - prev > 120) busy = ms + t0;
+            prev = ms + t0;
+            if (go) { if (ms - go >= 11200) return done(); }
+            else {
+              n.textContent = `LOADING ${Math.round(95 * (1 - Math.exp(-ms / 4000)))}%`;
+              if (ms >= 2800 && ((document.getElementById('poster')?.classList.contains('off') && ms + t0 - busy > 800) || ms > 25000)) { go = ms; box.classList.add('go'); }
+            }
+            return requestAnimationFrame(tick);
+          }
           // (it goes when the page is there to read, not at a set time: on a slow phone that is later)
           loaded = !!document.getElementById('folio');
           pct = Math.max(pct, Math.min(loaded && t >= 1 ? 100 : 95, Math.round(100 * (1 - Math.pow(1 - Math.min(t, 1), 2)))));
-          if (loaded && t >= 1) pct = 100;
           n.textContent = `LOADING ${pct}%`;
-          if (pct >= 100) { box.classList.add('done'); return; }
+          if (pct >= 100) return done();
           requestAnimationFrame(tick);
         };
         tick();

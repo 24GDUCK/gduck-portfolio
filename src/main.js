@@ -110,7 +110,7 @@ late.pageHit = (after = 0) => { sound?.cue('cleave', { what: 'hit', welds: 6, pi
 const folio = createPortfolio({ spells: late, reset: () => { if (late.live) resetMeadow(); } });
 renderer.domElement.style.pointerEvents = 'none';
 // (the page is read first: the loading ring is let go and the words drawn before the world takes the processor)
-if (!capture) await new Promise((r) => setTimeout(r, 1500));
+if (!capture) await new Promise((r) => setTimeout(r, matchMedia('(max-width: 640px)').matches ? 2800 : 1500));
 await turn();
 const world = await createWorld({ air, renderer, scene, say, turn });
 const camera = new THREE.PerspectiveCamera(world.fov, innerWidth / innerHeight, 0.12, world.far);
@@ -421,10 +421,14 @@ world.warm?.(false);
 lap('first frames');
 
 let last = performance.now();
+const bootEl = document.getElementById('boot');
+addEventListener('bootdone', () => run());
 function run() {
   last = performance.now();
   // (every frame also looks at the window's size itself, in case a resize was ever missed)
-  const going = shown && (begun || titled) && !paused && !capture;
+  // (a phone counts down over the view first, index.html: nothing is drawn under the count, which must run evenly)
+  const counting = bootEl?.matches('.phone:not(.done)');
+  const going = shown && (begun || titled) && !paused && !capture && !counting;
   // (stopped with a menu over it, sound goes on: the menu has sounds of its own, and the world is turned down under it)
   if (sound && !capture) { if (going || (menuUp && shown)) sound.wake(); else sound.sleep(); }
   renderer.setAnimationLoop(going ? () => { if (innerWidth !== fitW || innerHeight !== fitH) fitView(); const now = performance.now(); tick((now - last) / 1000); last = now; } : null);
